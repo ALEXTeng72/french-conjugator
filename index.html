@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>法语动词变位</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#1c2a6b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="变位">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{--paper:#fdfdfa;--line:#cbd7f2;--margin:#e39a9a;--ink:#1c2a6b;--red:#c23b2e;--mute:#6b7599;--chip:#eef2fc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#14172a;--line:#2a3358;--margin:#7a3a45;--ink:#dfe5ff;--red:#ff8a7a;--mute:#97a0c8;--chip:#1e2342;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#14172a;--line:#2a3358;--margin:#7a3a45;--ink:#dfe5ff;--red:#ff8a7a;--mute:#97a0c8;--chip:#1e2342;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--paper);color:var(--ink);font:400 20px/32px Spectral,"Noto Serif SC",Georgia,serif;background-image:linear-gradient(to bottom,transparent 31px,var(--line) 31px);background-size:100% 32px}
+.sheet{margin-left:clamp(14px,6vw,72px);border-left:2px solid var(--margin);padding:32px 20px 64px 26px;max-width:980px}
+h1{font-size:34px;line-height:64px;margin:0;font-weight:600}
+.sub{margin:0 0 32px;color:var(--mute);font-size:17px}
+.in{display:flex;gap:12px;flex-wrap:wrap}
+input{font:inherit;font-size:24px;height:48px;padding:0 14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);width:min(300px,100%);border-radius:2px}
+button{font:inherit;font-size:17px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--paper);height:48px;padding:0 22px;border-radius:2px}
+button.c{background:var(--chip);color:var(--ink);border:1px solid var(--line);height:32px;line-height:28px;padding:0 12px;font-size:16px;margin:0 8px 0 0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chips{margin:20px 0 0}
+.verb{font-size:48px;line-height:64px;margin:32px 0 0;font-weight:600}
+.tag{margin:0;color:var(--red);font-style:italic}
+ul{margin:0;padding-left:22px;color:var(--mute);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 44px}
+h3{margin:32px 0 0;font-weight:400;font-style:italic;color:var(--red);font-size:22px}
+.r{white-space:nowrap}
+.pn{color:var(--mute)}
+b{font-weight:600;color:var(--red)}
+.err{color:var(--red);margin-top:32px}
+.tabs{margin:0}.tab[aria-pressed=true],.tab2[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.r,h3{cursor:pointer}.good{color:#3a9d68}.ans{font-size:26px;margin:0}
+input[type=checkbox]{width:20px;height:20px;padding:0;margin-right:6px;vertical-align:-3px}
+label{font-size:17px;color:var(--mute);line-height:48px}
+</style>
+</head>
+<body>
+<main class="sheet">
+<h1>法语动词变位</h1>
+<div class="tabs"><button type="button" class="c tab" data-t="A" aria-pressed="true">变位</button><button type="button" class="c tab" data-t="B" aria-pressed="false">背诵</button></div>
+<p class="sub">输入不定式，一次看全部时态。红色是词尾变化，点一行或时态标题可发音。</p>
+<div id="viewA">
+<div class="in"><input id="v" value="manger" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="法语动词不定式"><button id="go" type="button">变位</button></div>
+<div class="chips" id="chips"></div>
+<div id="out"></div></div>
+<div id="viewB" hidden></div>
+</main>
+<script>
+const P=["je","tu","il/elle","nous","vous","ils/elles"],Q=["que je","que tu","qu’il/elle","que nous","que vous","qu’ils/elles"];
+const V=/^[aeiouyhéèêâîôû]/,C="[^aeiouyéèêàâîôûhwx]";
+const EI=["ais","ais","ait","ions","iez","aient"],EF=["ai","as","a","ons","ez","ont"],ES=["e","es","e","ions","iez","ent"];
+const I={
+être:{pr:["suis","es","est","sommes","êtes","sont"],ip:"ét",fs:"ser",pp:"été",sub:["sois","sois","soit","soyons","soyez","soient"],imp:["sois","soyons","soyez"]},
+avoir:{pr:["ai","as","a","avons","avez","ont"],ip:"av",fs:"aur",pp:"eu",sub:["aie","aies","ait","ayons","ayez","aient"],imp:["aie","ayons","ayez"]},
+aller:{pr:["vais","vas","va","allons","allez","vont"],ip:"all",fs:"ir",pp:"allé",aux:"être",sub:["aille","ailles","aille","allions","alliez","aillent"],imp:["va","allons","allez"]},
+faire:{pr:["fais","fais","fait","faisons","faites","font"],ip:"fais",fs:"fer",pp:"fait",st:"fass"},
+pouvoir:{pr:["peux","peux","peut","pouvons","pouvez","peuvent"],ip:"pouv",fs:"pourr",pp:"pu",st:"puiss",imp:0},
+vouloir:{pr:["veux","veux","veut","voulons","voulez","veulent"],ip:"voul",fs:"voudr",pp:"voulu",sub:["veuille","veuilles","veuille","voulions","vouliez","veuillent"],imp:["veuille","veuillons","veuillez"]},
+savoir:{pr:["sais","sais","sait","savons","savez","savent"],ip:"sav",fs:"saur",pp:"su",st:"sach",imp:["sache","sachons","sachez"]},
+dire:{pr:["dis","dis","dit","disons","dites","disent"],ip:"dis",fs:"dir",pp:"dit",st:"dis"},
+voir:{pr:["vois","vois","voit","voyons","voyez","voient"],ip:"voy",fs:"verr",pp:"vu",sub:["voie","voies","voie","voyions","voyiez","voient"]},
+venir:{pr:["viens","viens","vient","venons","venez","viennent"],ip:"ven",fs:"viendr",pp:"venu",aux:"être",sub:["vienne","viennes","vienne","venions","veniez","viennent"]},
+prendre:{pr:["prends","prends","prend","prenons","prenez","prennent"],ip:"pren",fs:"prendr",pp:"pris",sub:["prenne","prennes","prenne","prenions","preniez","prennent"]}
+};
+const EXC=new Set("partir sortir dormir sentir servir mentir courir ouvrir offrir souffrir cueillir mourir tenir acquérir".split(" "));
+const REG=new Set("vendre attendre entendre répondre perdre descendre rendre défendre".split(" "));
+const DBL=/(appeler|jeter|épeler)$/;
+const adj=(s,e)=>{if(/[ao]/.test(e[0])){if(s.endsWith("c"))s=s.slice(0,-1)+"ç";else if(s.endsWith("g"))s+="e"}return s+e};
+function mute(b,v,full){
+ if(/yer$/.test(v))return[b.slice(0,-1)+"i","y → i（不发音 e 前）"];
+ if(DBL.test(v))return[b+b.slice(-1),"辅音双写（不发音 e 前）"];
+ let m=b.match(new RegExp("e("+C+")$"));
+ if(m)return[b.slice(0,-2)+"è"+m[1],"e → è（不发音 e 前）"];
+ if(full){m=b.match(new RegExp("é("+C+")$"));if(m)return[b.slice(0,-2)+"è"+m[1],"é → è（现在时、虚拟式）；将来时保留 é"]}
+ return[b,""];
+}
+function build(v){
+ v=v.trim().toLowerCase();
+ if(!/^[a-zàâçéèêëîïôûùüÿœæ-]{3,}$/.test(v))return{err:"请输入一个法语动词不定式，例如 parler。"};
+ let s,notes=[],group,reg=false,key=I[v]?v:null,pre="";
+ if(!key)for(const k of["prendre","venir"])if(v.endsWith(k)&&v.length>k.length){key=k;pre=v.slice(0,-k.length)}
+ if(key){
+  const d=I[key],m=x=>x.map(y=>pre+y),pr=m(d.pr);
+  let sub=d.sub?m(d.sub):d.st?ES.map(e=>pre+d.st+e):null;
+  if(!sub){const t=pr[5].slice(0,-3);sub=[t+"e",t+"es",t+"e",pre+d.ip+"ions",pre+d.ip+"iez",t+"ent"]}
+  s={pr,ip:pre+d.ip,fs:pre+d.fs,pp:pre+d.pp,aux:d.aux||"avoir",sub,imp:d.imp===0?null:d.imp?m(d.imp):[pr[1],pr[3],pr[4]]};
+  group="第三组 · 不规则";notes.push("不规则动词，词形来自内置表"+(pre?"（"+key+" 的派生词）":""));
+ }else if(v.endsWith("er")){
+  const b=v.slice(0,-2),[m,n]=mute(b,v,true),[mf]=mute(b,v,false),nous=adj(b,"ons");
+  s={pr:[m+"e",m+"es",m+"e",nous,b+"ez",m+"ent"],ip:b,fs:mf+"er",pp:b+"é",aux:"avoir",sub:[m+"e",m+"es",m+"e",b+"ions",b+"iez",m+"ent"]};
+  s.imp=[m+"e",s.pr[3],s.pr[4]];reg=true;group="第一组 · -er";
+  if(/cer$/.test(v))notes.push("c → ç（a/o 前）：nous "+nous);
+  if(/ger$/.test(v))notes.push("g → ge（a/o 前）：nous "+nous);
+  if(n)notes.push(n+"：je "+m+"e；将来时 "+mf+"erai");
+ }else if(v.endsWith("ir")){
+  if(EXC.has(v)||I[v])return{err:v+" 是第三组不规则动词，演示版暂未收录。"};
+  const b=v.slice(0,-2);
+  s={pr:[b+"is",b+"is",b+"it",b+"issons",b+"issez",b+"issent"],ip:b+"iss",fs:b+"ir",pp:b+"i",aux:"avoir",sub:ES.map(e=>b+"iss"+e)};
+  s.imp=[s.pr[1],s.pr[3],s.pr[4]];reg=true;group="第二组 · -ir";notes.push("复数加 -iss-：nous "+b+"issons");
+ }else if(v.endsWith("re")){
+  if(!REG.has(v))return{err:v+" 暂未收录（-re 动词多数不规则，演示版只收了 vendre 这一类）。"};
+  const b=v.slice(0,-2);
+  s={pr:[b+"s",b+"s",b,b+"ons",b+"ez",b+"ent"],ip:b,fs:b+"r",pp:b+"u",aux:"avoir",sub:ES.map(e=>b+e)};
+  s.imp=[s.pr[1],s.pr[3],s.pr[4]];reg=true;group="第三组 · -re 规则型";
+ }else return{err:"不是以 -er / -ir / -re 结尾的不定式。"};
+ const hl=(f,b)=>{let k=0;while(k<f.length&&k<b.length&&f[k]===b[k])k++;return k>0&&k<f.length?f.slice(0,k)+"<b>"+f.slice(k)+"</b>":f};
+ const base=v.slice(0,-2),H=f=>reg?hl(f,base):f,E=I[s.aux].pr;
+ const R=(l,q)=>l.map((f,i)=>{let p=(q?Q:P)[i];if(i==0&&V.test(f))p=q?"que j’":"j’";return[p,H(f)]});
+ const T=[
+  ["Présent",R(s.pr)],
+  ["Passé composé",R(E.map((a,i)=>a+" "+s.pp+(s.aux==="être"?["(e)","(e)","(e)","(e)s","(e)(s)","(e)s"][i]:"")))],
+  ["Imparfait",R(EI.map((e,i)=>adj(s.ip,e)))],
+  ["Futur simple",R(EF.map(e=>s.fs+e))],
+  ["Conditionnel présent",R(EI.map(e=>s.fs+e))],
+  ["Subjonctif présent",R(s.sub,1)],
+  ["Impératif",s.imp?[["tu",H(s.imp[0])],["nous",H(s.imp[1])],["vous",H(s.imp[2])]]:[["—","无命令式"]]]
+ ];
+ return{v,s,T,notes,group};
+}
+function show(v){
+ const o=document.getElementById("out"),r=build(v);
+ if(r.err){o.innerHTML="";const d=document.createElement("p");d.className="err";d.textContent=r.err;o.appendChild(d);return}
+ o.innerHTML='<h2 class="verb">'+r.v+'</h2><p class="tag">'+r.group+" · 助动词 "+r.s.aux+" · 过去分词 "+r.s.pp+"</p>"+
+ (r.notes.length?"<ul>"+r.notes.map(n=>"<li>"+n+"</li>").join("")+"</ul>":"")+
+ '<div class="grid">'+r.T.map(([t,rows])=>"<section><h3>"+t+"</h3>"+rows.map(([p,f])=>'<div class="r"><span class="pn">'+p+"</span>"+(p.endsWith("’")?"":" ")+f+"</div>").join("")+"</section>").join("")+"</div>";
+}
+const inp=document.getElementById("v");
+document.getElementById("go").onclick=()=>show(inp.value);
+inp.addEventListener("keydown",e=>{if(e.key==="Enter")show(inp.value)});
+"parler manger commencer payer acheter appeler finir vendre être avoir aller prendre venir".split(" ").forEach(w=>{
+ const b=document.createElement("button");b.type="button";b.className="c";b.textContent=w;
+ b.onclick=()=>{inp.value=w;show(w)};document.getElementById("chips").appendChild(b)});
+show(inp.value);
+</script>
+<script src="study.js"></script>
+</body>
+</html>
